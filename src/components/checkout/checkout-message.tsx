@@ -11,7 +11,7 @@ const COPY: Record<CheckoutMessageReason, { title: string; body: string }> = {
   },
   checkout_error: {
     title: "Something went wrong loading checkout.",
-    body: "Refresh the page to try again.",
+    body: "Go back to the app and try again.",
   },
 };
 

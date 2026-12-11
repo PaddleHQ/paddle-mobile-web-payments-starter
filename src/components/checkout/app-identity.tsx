@@ -18,7 +18,7 @@ export function AppIdentity({ summary }: { summary: PlanSummary | null }) {
         )
       )}
       {name ? (
-        <span className="text-base font-semibold">{name}</span>
+        <h1 className="text-base font-semibold">{name}</h1>
       ) : (
         <span className="h-5 w-32 animate-pulse rounded bg-current opacity-10" aria-hidden />
       )}

@@ -2,6 +2,7 @@ import type { CheckoutCustomer, CheckoutOpenOptions, CheckoutSettings } from "@p
 import type { ResolvedCheckoutConfig } from "./config";
 
 export const CHECKOUT_FRAME_CLASS = "paddle-checkout-frame";
+export const CHECKOUT_FRAME_INITIAL_HEIGHT = 450;
 
 export type CheckoutParams = {
   priceIds: string[];
@@ -24,10 +25,14 @@ export function parseCheckoutParams(search: URLSearchParams): ParseResult {
 
   if (read("transaction_id")) return { ok: false, reason: "transaction_id_unsupported" };
 
-  const priceIds = (read("price_id") ?? "")
-    .split(",")
-    .map((id) => id.trim())
-    .filter(Boolean);
+  const priceIds = [
+    ...new Set(
+      (read("price_id") ?? "")
+        .split(",")
+        .map((id) => id.trim())
+        .filter(Boolean),
+    ),
+  ];
   if (priceIds.length === 0) return { ok: false, reason: "missing_price" };
 
   const theme = read("theme");
@@ -40,7 +45,7 @@ export function parseCheckoutParams(search: URLSearchParams): ParseResult {
     postalCode: read("postal_code"),
     discountCode: read("discount_code"),
     discountId: read("discount_id"),
-    locale: read("locale"),
+    locale: canonicalLocale(read("locale")),
     theme: theme === "light" || theme === "dark" ? theme : undefined,
   };
 
@@ -55,7 +60,7 @@ export function buildCheckoutOpenOptions(
     variant: "express",
     displayMode: "inline",
     frameTarget: CHECKOUT_FRAME_CLASS,
-    frameInitialHeight: 450,
+    frameInitialHeight: CHECKOUT_FRAME_INITIAL_HEIGHT,
     frameStyle: "width: 100%; min-width: 312px; background-color: transparent; border: none;",
     showNonExpressPaymentMethods: config.showNonExpressPaymentMethods,
     theme: params.theme ?? config.defaultTheme,
@@ -85,6 +90,16 @@ function buildCustomer(params: CheckoutParams): CheckoutCustomer | undefined {
   // Paddle only accepts a prefilled address alongside an email or customer ID.
   const address = withoutUndefined({ countryCode: params.countryCode, postalCode: params.postalCode });
   return Object.keys(address).length > 0 ? { email: params.email, address } : { email: params.email };
+}
+
+// iOS and Android report locales as en_US; Intl and Paddle expect en-US.
+function canonicalLocale(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  try {
+    return Intl.getCanonicalLocales(value.replaceAll("_", "-"))[0];
+  } catch {
+    return undefined;
+  }
 }
 
 function withoutUndefined<T extends object>(value: T): T {

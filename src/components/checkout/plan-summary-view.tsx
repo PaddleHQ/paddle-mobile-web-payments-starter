@@ -3,7 +3,7 @@ import type { PlanSummary } from "@/lib/plan-summary";
 export function PlanSummaryView({ summary }: { summary: PlanSummary | null }) {
   if (!summary) {
     return (
-      <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading your plan">
+      <div className="flex flex-col gap-3" role="status" aria-busy="true" aria-label="Loading your plan">
         <span className="h-5 w-40 animate-pulse rounded bg-current opacity-10" />
         <span className="h-9 w-48 animate-pulse rounded bg-current opacity-10" />
         <span className="h-5 w-64 animate-pulse rounded bg-current opacity-10" />

@@ -35,6 +35,10 @@ describe("parseCheckoutParams", () => {
     expect(parsedParams("price_id= pri_a , ,pri_b ").priceIds).toEqual(["pri_a", "pri_b"]);
   });
 
+  it("drops repeated prices", () => {
+    expect(parsedParams("price_id=pri_a,pri_b,pri_a").priceIds).toEqual(["pri_a", "pri_b"]);
+  });
+
   it.each(["", "price_id=%20,%20"])("reports a missing price for %j", (query) => {
     expect(parse(query)).toEqual({ ok: false, reason: "missing_price" });
   });
@@ -48,6 +52,17 @@ describe("parseCheckoutParams", () => {
       "price_id=pri_a&app_user_id=u1&user_email=a@b.co&paddle_customer_id=ctm_1&country_code=gb" +
       "&postal_code=SW1A 1AA&discount_code=SAVE&discount_id=dsc_1&locale=fr&theme=dark";
     expect(parsedParams(query)).toEqual(fullParams);
+  });
+
+  it.each([
+    ["en_US", "en-US"],
+    ["pt-br", "pt-BR"],
+  ])("normalises the locale %j to %j", (locale, expected) => {
+    expect(parsedParams(`price_id=pri_a&locale=${locale}`).locale).toBe(expected);
+  });
+
+  it("ignores a locale that isn't a language tag", () => {
+    expect(parsedParams("price_id=pri_a&locale=not a locale").locale).toBeUndefined();
   });
 
   it("ignores an unknown theme", () => {

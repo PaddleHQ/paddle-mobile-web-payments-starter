@@ -3,6 +3,7 @@
 import { initializePaddle, type PaddleEventData } from "@paddle/paddle-js";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { actionForCheckoutEvent } from "@/lib/checkout-events";
 import { buildCheckoutOpenOptions, CHECKOUT_FRAME_CLASS, parseCheckoutParams } from "@/lib/checkout-params";
 import { checkoutConfig } from "@/lib/config";
 import type { Env } from "@/lib/env";
@@ -37,18 +38,18 @@ export function Checkout({ env }: { env: Env }) {
     const { params } = parsed;
 
     const onEvent = (event: PaddleEventData) => {
-      if ((event.name === "checkout.loaded" || event.name === "checkout.updated") && event.data) {
-        setSummary(summarizeCheckout(event.data, params.locale ?? navigator.language));
-      } else if (event.name === "checkout.completed") {
-        setCompleted(true);
-      } else if (event.name === "checkout.error") {
-        setError(event.detail ?? null);
-      }
+      const action = actionForCheckoutEvent(event);
+      if (action?.type === "summary") setSummary(summarizeCheckout(action.data, params.locale ?? navigator.language));
+      else if (action?.type === "completed") setCompleted(true);
+      else if (action?.type === "error") setError(action.detail ?? "");
     };
 
     initializePaddle({ token: env.paddleClientToken, environment: env.paddleEnvironment, eventCallback: onEvent })
-      .then((paddle) => paddle?.Checkout.open(buildCheckoutOpenOptions(params, checkoutConfig)))
-      .catch(() => setError("Paddle.js couldn't be loaded."));
+      .then((paddle) => {
+        if (!paddle) throw new Error("Paddle.js couldn't be loaded.");
+        paddle.Checkout.open(buildCheckoutOpenOptions(params, checkoutConfig));
+      })
+      .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : String(cause)));
   }, [parsed, env]);
 
   if (!parsed.ok) {

@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { textToneOn } from "@/lib/brand-color";
+import { CHECKOUT_FRAME_INITIAL_HEIGHT } from "@/lib/checkout-params";
 import { checkoutConfig } from "@/lib/config";
 import type { PlanSummary } from "@/lib/plan-summary";
 import { AppIdentity } from "./app-identity";
@@ -14,7 +15,7 @@ export function CheckoutLayout({ summary, children }: { summary: PlanSummary | n
   return (
     <main className="flex min-h-dvh flex-col md:grid md:grid-cols-2">
       <section
-        className={`flex flex-col gap-8 px-5 pt-8 md:items-center md:justify-center md:p-12 ${panelClassName}`}
+        className={`flex flex-col gap-8 pt-8 pr-[max(1.25rem,env(safe-area-inset-right))] pl-[max(1.25rem,env(safe-area-inset-left))] md:items-center md:justify-center md:p-12 ${panelClassName}`}
         style={brandColor ? ({ "--brand": brandColor } as CSSProperties) : undefined}
       >
         <div className="flex w-full max-w-md flex-col gap-8">
@@ -22,8 +23,10 @@ export function CheckoutLayout({ summary, children }: { summary: PlanSummary | n
           <PlanSummaryView summary={summary} />
         </div>
       </section>
-      <section className="mt-auto flex flex-col items-center gap-3 px-3 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))] md:mt-0 md:justify-center md:p-12">
-        <div className="w-full max-w-md">{children}</div>
+      <section className="mt-auto flex flex-col items-center gap-3 pt-6 pr-[max(0.5rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] md:mt-0 md:justify-center md:p-12">
+        <div className="w-full max-w-md" style={{ minHeight: CHECKOUT_FRAME_INITIAL_HEIGHT }}>
+          {children}
+        </div>
         <p className="text-muted text-xs">Secure checkout by Paddle</p>
       </section>
     </main>
