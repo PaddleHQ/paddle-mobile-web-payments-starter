@@ -24,7 +24,11 @@ export function CheckoutLayout({ summary, children }: { summary: PlanSummary | n
         </div>
       </section>
       <section className="mt-auto flex flex-col items-center gap-3 pt-6 pr-[max(0.5rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] md:mt-0 md:justify-center md:p-12">
-        <div className="w-full max-w-md" style={{ minHeight: CHECKOUT_FRAME_INITIAL_HEIGHT }}>
+        {/* Desktop centres this column, so reserve the frame's height to stop it jumping when Paddle loads. */}
+        <div
+          className="w-full max-w-md md:min-h-(--frame-height)"
+          style={{ "--frame-height": `${CHECKOUT_FRAME_INITIAL_HEIGHT}px` } as CSSProperties}
+        >
           {children}
         </div>
         <p className="text-muted text-xs">Secure checkout by Paddle</p>
