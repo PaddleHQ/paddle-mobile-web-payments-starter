@@ -80,10 +80,13 @@ describe("validateEnv", () => {
     expect(validateEnv({ ...valid, NEXT_PUBLIC_PADDLE_CLIENT_TOKEN: "abc" }).ok).toBe(true);
   });
 
-  it.each(["myapp", "/success", "javascript:alert(1)", "data:text/html,hi"])("rejects %s as a redirect URL", (url) => {
-    const issues = issuesFor({ ...valid, NEXT_PUBLIC_APP_REDIRECT_URL: url });
-    expect(issues.map((i) => [i.name, i.problem])).toEqual([["NEXT_PUBLIC_APP_REDIRECT_URL", "invalid"]]);
-  });
+  it.each(["myapp", "/success", "javascript:alert(1)", "data:text/html,hi", "localhost:3000", "yourapp.com:443/done"])(
+    "rejects %s as a redirect URL",
+    (url) => {
+      const issues = issuesFor({ ...valid, NEXT_PUBLIC_APP_REDIRECT_URL: url });
+      expect(issues.map((i) => [i.name, i.problem])).toEqual([["NEXT_PUBLIC_APP_REDIRECT_URL", "invalid"]]);
+    },
+  );
 
   it.each(["myapp://purchase-complete", "myapp://done?source=web", "https://yourapp.com/purchase-complete"])(
     "accepts %s as a redirect URL",

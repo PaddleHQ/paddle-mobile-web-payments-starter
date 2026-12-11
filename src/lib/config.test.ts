@@ -34,6 +34,14 @@ describe("resolveCheckoutConfig", () => {
     expect(resolved.brandColor).toBeUndefined();
   });
 
+  it.each(["public/app-icon.png", "/public/app-icon.png"])("strips a leading public/ from %s", (appIcon) => {
+    expect(resolveCheckoutConfig({ appIcon }).appIcon).toBe("/app-icon.png");
+  });
+
+  it("rejects an icon URL on another site", () => {
+    expect(() => resolveCheckoutConfig({ appIcon: "https://cdn.example.com/icon.png" })).toThrowError(/public\//);
+  });
+
   it("serves an icon path from the site root", () => {
     expect(resolveCheckoutConfig({ appIcon: "icon.png" }).appIcon).toBe("/icon.png");
   });

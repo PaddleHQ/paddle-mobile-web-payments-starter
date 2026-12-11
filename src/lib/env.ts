@@ -72,6 +72,8 @@ export function validateEnv(source: EnvSource): EnvResult {
 }
 
 function isSafeAbsoluteUrl(value: string): boolean {
+  // URL() reads "localhost:3000" as scheme "localhost:", so require "scheme://" explicitly.
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(value)) return false;
   try {
     return !UNSAFE_REDIRECT_PROTOCOLS.includes(new URL(value).protocol);
   } catch {
