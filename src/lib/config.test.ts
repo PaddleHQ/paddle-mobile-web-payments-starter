@@ -16,7 +16,7 @@ describe("resolveCheckoutConfig", () => {
     const config = {
       appName: "Acme",
       appIcon: "/icon.png",
-      brandColor: "#5b21b6",
+      brandColor: "#5b21b6" as const,
       showNonExpressPaymentMethods: false,
       defaultTheme: "dark" as const,
     };
@@ -28,7 +28,7 @@ describe("resolveCheckoutConfig", () => {
   });
 
   it("treats empty strings as not set so fallbacks apply", () => {
-    const resolved = resolveCheckoutConfig({ appName: "", appIcon: " ", brandColor: "" });
+    const resolved = resolveCheckoutConfig({ appName: "", appIcon: " ", brandColor: "" as never });
     expect(resolved.appName).toBeUndefined();
     expect(resolved.appIcon).toBeUndefined();
     expect(resolved.brandColor).toBeUndefined();
@@ -40,6 +40,14 @@ describe("resolveCheckoutConfig", () => {
 
   it("rejects an icon URL on another site", () => {
     expect(() => resolveCheckoutConfig({ appIcon: "https://cdn.example.com/icon.png" })).toThrowError(/public\//);
+  });
+
+  it("rejects a brand colour that isn't hex", () => {
+    expect(() => resolveCheckoutConfig({ brandColor: "purple" as never })).toThrowError(/hex/);
+  });
+
+  it("accepts a hex brand colour", () => {
+    expect(resolveCheckoutConfig({ brandColor: "#5b21b6" }).brandColor).toBe("#5b21b6");
   });
 
   it("serves an icon path from the site root", () => {
