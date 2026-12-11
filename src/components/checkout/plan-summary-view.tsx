@@ -1,6 +1,13 @@
 import type { PlanSummary } from "@/lib/plan-summary";
 
-export function PlanSummaryView({ summary }: { summary: PlanSummary | null }) {
+// Without an app name, the heading above already shows the product name, so don't repeat it.
+export function PlanSummaryView({
+  summary,
+  showProductName,
+}: {
+  summary: PlanSummary | null;
+  showProductName: boolean;
+}) {
   if (!summary) {
     return (
       <div className="flex flex-col gap-3" role="status" aria-busy="true" aria-label="Loading your plan">
@@ -14,10 +21,12 @@ export function PlanSummaryView({ summary }: { summary: PlanSummary | null }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-base opacity-80">
-        {summary.productName}
-        {summary.moreItems > 0 && <span className="opacity-70"> +{summary.moreItems} more</span>}
-      </p>
+      {(showProductName || summary.moreItems > 0) && (
+        <p className="text-base opacity-80">
+          {showProductName && `${summary.productName} `}
+          {summary.moreItems > 0 && <span className="opacity-70">+{summary.moreItems} more</span>}
+        </p>
+      )}
       <p className="text-4xl font-semibold tracking-tight">{summary.headline}</p>
       {summary.recurringLine && <p className="text-sm opacity-70">{summary.recurringLine}</p>}
       <div className="mt-3 flex items-baseline justify-between border-t border-current/15 pt-4 text-base">
