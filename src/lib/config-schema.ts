@@ -1,7 +1,7 @@
 export type CheckoutConfig = {
   appName?: string;
   appIcon?: string;
-  brandColor?: string;
+  brandColor?: `#${string}`;
   showNonExpressPaymentMethods?: boolean;
   defaultTheme?: "light" | "dark";
 };
