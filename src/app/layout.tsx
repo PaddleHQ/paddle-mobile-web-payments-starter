@@ -1,29 +1,32 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import { Toaster } from "sonner";
+import type { Metadata, Viewport } from "next";
+import { Geist } from "next/font/google";
+import { checkoutConfig } from "@/lib/config";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const geistSans = Geist({
+  variable: "--font-geist-sans",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "Paddle Web Payments Starter",
-  description: "A vercel template for taking web payments for mobile apps with Paddle",
+  title: checkoutConfig.appName ?? "Checkout",
+  icons: checkoutConfig.appIcon ? { icon: checkoutConfig.appIcon, apple: checkoutConfig.appIcon } : undefined,
+  robots: { index: false, follow: false },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  const htmlClassName = [geistSans.variable, checkoutConfig.defaultTheme === "dark" && "dark", "h-full antialiased"]
+    .filter(Boolean)
+    .join(" ");
   return (
-    <html lang="en">
-      <body className={`${inter.variable} antialiased`}>
-        {children}
-        <Toaster />
-      </body>
+    <html lang="en" className={htmlClassName}>
+      <body className="flex min-h-full flex-col font-sans">{children}</body>
     </html>
   );
 }

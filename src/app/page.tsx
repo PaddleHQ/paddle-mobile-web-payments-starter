@@ -1,26 +1,13 @@
-"use client";
-
-import { FAQs } from "@/components/faqs/faqs";
-import { Features } from "@/components/features/features";
-import { Footer } from "@/components/footer/footer";
-import { Hero } from "@/components/hero/hero";
-import { Quote } from "@/components/quote/quote";
-import { Showcase } from "@/components/showcase/showcase";
-import { Testimonials } from "@/components/testimonials/testimonials";
-import { useRedirectWarning } from "@/lib/redirect";
+import Image from "next/image";
+import { checkoutConfig } from "@/lib/config";
 
 export default function Home() {
-  useRedirectWarning();
-
+  const { appName, appIcon } = checkoutConfig;
   return (
-    <>
-      <Hero />
-      <Showcase />
-      <Quote />
-      <Features />
-      <Testimonials />
-      <FAQs />
-      <Footer />
-    </>
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-3 px-6 text-center">
+      {appIcon && <Image src={appIcon} alt="" width={64} height={64} className="rounded-2xl" priority />}
+      <h1 className="text-2xl font-semibold tracking-tight">{appName ?? "Secure checkout"}</h1>
+      <p className="text-muted text-sm">Secure checkout by Paddle</p>
+    </main>
   );
 }
