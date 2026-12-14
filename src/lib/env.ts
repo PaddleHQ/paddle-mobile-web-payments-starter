@@ -28,6 +28,13 @@ export function validateEnv(source: EnvSource): EnvResult {
       problem: "missing",
       hint: "Create a client-side token in Paddle > Developer tools > Authentication.",
     });
+  } else if (token.startsWith("pdl_")) {
+    // NEXT_PUBLIC_ values ship to every buyer's browser, and an API key there would be public.
+    issues.push({
+      name: "NEXT_PUBLIC_PADDLE_CLIENT_TOKEN",
+      problem: "invalid",
+      hint: "This is an API key, which must stay secret. Use a client-side token (test_ or live_) from Paddle > Developer tools > Authentication.",
+    });
   } else if (environment === "production" && token.startsWith("test_")) {
     issues.push({
       name: "NEXT_PUBLIC_PADDLE_CLIENT_TOKEN",
