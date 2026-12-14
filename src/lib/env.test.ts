@@ -76,6 +76,17 @@ describe("validateEnv", () => {
     expect(issues[0].hint).toContain("live");
   });
 
+  it.each(["sandbox", "production"])("rejects a %s API key, which must never reach the browser", (environment) => {
+    const issues = issuesFor({
+      ...valid,
+      NEXT_PUBLIC_PADDLE_ENV: environment,
+      NEXT_PUBLIC_PADDLE_CLIENT_TOKEN: "pdl_sdbx_apikey_abc123",
+    });
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatchObject({ name: "NEXT_PUBLIC_PADDLE_CLIENT_TOKEN", problem: "invalid" });
+    expect(issues[0].hint).toContain("API key");
+  });
+
   it("accepts a token without a known prefix", () => {
     expect(validateEnv({ ...valid, NEXT_PUBLIC_PADDLE_CLIENT_TOKEN: "abc" }).ok).toBe(true);
   });

@@ -16,8 +16,25 @@ describe("actionForCheckoutEvent", () => {
     expect(actionForCheckoutEvent(event(name, { data }))).toEqual({ type: "summary", data });
   });
 
-  it("marks the checkout complete without touching the summary", () => {
-    expect(actionForCheckoutEvent(event("checkout.completed", { data }))).toEqual({ type: "completed" });
+  it("completes with the transaction ID and product name", () => {
+    const completed = {
+      ...data,
+      transaction_id: "txn_01abc",
+      items: [{ product: { name: "Pro" } }],
+    } as CheckoutEventsData;
+    expect(actionForCheckoutEvent(event("checkout.completed", { data: completed }))).toEqual({
+      type: "completed",
+      transactionId: "txn_01abc",
+      productName: "Pro",
+    });
+  });
+
+  it("still completes when the event has no data", () => {
+    expect(actionForCheckoutEvent(event("checkout.completed"))).toEqual({
+      type: "completed",
+      transactionId: undefined,
+      productName: undefined,
+    });
   });
 
   it("reports an error with its detail", () => {
