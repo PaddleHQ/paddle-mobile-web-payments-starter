@@ -10,21 +10,6 @@ You don't need to write web code. Deploy it to Vercel in one click, set three en
 
 ## How it works
 
-```mermaid
-sequenceDiagram
-    participant App as Your app
-    participant Checkout as This checkout (your domain)
-    participant Paddle
-    participant Backend as Your backend or RevenueCat
-
-    App->>Checkout: Open /checkout?price_id=…&app_user_id=… in the browser
-    Checkout->>Paddle: Paddle.js opens Express checkout
-    Paddle-->>Checkout: checkout.completed
-    Checkout->>App: "Open <App>" → NEXT_PUBLIC_APP_REDIRECT_URL?transactionId=txn_…
-    Paddle->>Backend: transaction.completed webhook, with custom_data.app_user_id
-    Backend-->>App: Access unlocked
-```
-
 - **`/checkout`** shows your app's name and icon, a summary of the plan, and Paddle's [Express checkout](https://developer.paddle.com/concepts/sell/express-checkout). On a phone, the pay buttons sit at the bottom of the screen, within reach of the buyer's thumb. On a computer, the page splits into two columns.
 - **`/checkout/success`** says "You're all set" and has an "Open <App>" button that takes the buyer back to your app.
 - **`/`** is a plain page with your app's name. Nothing links to it; it's there so the bare domain doesn't show a 404.
