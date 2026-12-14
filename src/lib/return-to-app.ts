@@ -1,4 +1,4 @@
-export const SUCCESS_PATH = "/checkout/success";
+const SUCCESS_PATH = "/checkout/success";
 
 export type SuccessParams = {
   transactionId?: string;
