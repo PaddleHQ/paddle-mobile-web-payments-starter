@@ -49,7 +49,7 @@ function Heading(props: SuccessScreenProps) {
     <>
       <CheckIcon />
       <h1 className="text-2xl font-semibold tracking-tight">You&apos;re all set</h1>
-      <p className="text-muted max-w-xs text-base">Your payment went through. Open {props.appName} to get started.</p>
+      <p className="text-muted max-w-xs text-base">Thanks for your purchase. Open {props.appName} to get started.</p>
     </>
   );
 }
