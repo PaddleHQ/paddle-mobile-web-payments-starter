@@ -6,7 +6,7 @@ You don't need to write web code. Deploy it to Vercel in one click, set three en
 
 [Paddle Billing](https://www.paddle.com/billing?utm_source=dx&utm_medium=paddle-mobile-web-payments-starter) is the merchant of record behind the checkout: it handles payments, sales tax and VAT, fraud, chargebacks and buyer support.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FPaddleHQ%2Fpaddle-mobile-web-payments-starter&env=NEXT_PUBLIC_PADDLE_CLIENT_TOKEN,NEXT_PUBLIC_PADDLE_ENV,NEXT_PUBLIC_APP_REDIRECT_URL&envDescription=Your%20Paddle%20client-side%20token%2C%20sandbox%20or%20production%2C%20and%20the%20URL%20that%20opens%20your%20app%20after%20payment.&envLink=https%3A%2F%2Fgithub.com%2FPaddleHQ%2Fpaddle-mobile-web-payments-starter%232-set-the-environment-variables&project-name=app-checkout&repository-name=app-checkout)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FPaddleHQ%2Fpaddle-mobile-web-payments-starter&env=NEXT_PUBLIC_PADDLE_CLIENT_TOKEN,NEXT_PUBLIC_PADDLE_ENV,NEXT_PUBLIC_APP_REDIRECT_URL&envDescription=Your%20Paddle%20client-side%20token%2C%20sandbox%20or%20production%2C%20and%20the%20URL%20that%20opens%20your%20app%20after%20payment.&envLink=https%3A%2F%2Fgithub.com%2FPaddleHQ%2Fpaddle-mobile-web-payments-starter%232-set-the-environment-variables&project-name=paddle-checkout&repository-name=paddle-checkout)
 
 ## How it works
 
