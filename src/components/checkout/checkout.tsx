@@ -1,29 +1,28 @@
 "use client";
 
 import { initializePaddle, type PaddleEventData } from "@paddle/paddle-js";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { actionForCheckoutEvent } from "@/lib/checkout-events";
 import { buildCheckoutOpenOptions, CHECKOUT_FRAME_CLASS, parseCheckoutParams } from "@/lib/checkout-params";
 import { checkoutConfig } from "@/lib/config";
 import type { Env } from "@/lib/env";
 import { summarizeCheckout, type PlanSummary } from "@/lib/plan-summary";
+import { successPath } from "@/lib/return-to-app";
 import { CheckoutLayout } from "./checkout-layout";
 import { CheckoutMessage } from "./checkout-message";
+import { useThemeParam } from "./use-theme-param";
 
 export function Checkout({ env }: { env: Env }) {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const parsed = useMemo(() => parseCheckoutParams(new URLSearchParams(searchParams.toString())), [searchParams]);
 
   const [summary, setSummary] = useState<PlanSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [completed, setCompleted] = useState(false);
   const started = useRef(false);
 
-  const theme = parsed.ok ? parsed.params.theme : undefined;
-  useEffect(() => {
-    if (theme) document.documentElement.classList.toggle("dark", theme === "dark");
-  }, [theme]);
+  useThemeParam(parsed.ok ? parsed.params.theme : undefined);
 
   useEffect(() => {
     if (!parsed.ok && parsed.reason === "transaction_id_unsupported") {
@@ -40,8 +39,11 @@ export function Checkout({ env }: { env: Env }) {
     const onEvent = (event: PaddleEventData) => {
       const action = actionForCheckoutEvent(event);
       if (action?.type === "summary") setSummary(summarizeCheckout(action.data, params.locale ?? navigator.language));
-      else if (action?.type === "completed") setCompleted(true);
-      else if (action?.type === "error") setError(action.detail ?? "");
+      // replace(), so Back doesn't return the buyer to a checkout they've already paid.
+      else if (action?.type === "completed") {
+        const { transactionId, productName } = action;
+        router.replace(successPath({ transactionId, productName, theme: params.theme }));
+      } else if (action?.type === "error") setError(action.detail ?? "");
     };
 
     initializePaddle({ token: env.paddleClientToken, environment: env.paddleEnvironment, eventCallback: onEvent })
@@ -50,7 +52,7 @@ export function Checkout({ env }: { env: Env }) {
         paddle.Checkout.open(buildCheckoutOpenOptions(params, checkoutConfig));
       })
       .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : String(cause)));
-  }, [parsed, env]);
+  }, [parsed, env, router]);
 
   if (!parsed.ok) {
     return (
@@ -63,13 +65,7 @@ export function Checkout({ env }: { env: Env }) {
   return (
     <CheckoutLayout summary={summary}>
       {error !== null && <CheckoutMessage reason="checkout_error" detail={error || undefined} />}
-      {completed ? (
-        <p role="status" className="py-12 text-center text-lg font-semibold">
-          Payment complete
-        </p>
-      ) : (
-        <div className={CHECKOUT_FRAME_CLASS} />
-      )}
+      <div className={CHECKOUT_FRAME_CLASS} />
     </CheckoutLayout>
   );
 }
