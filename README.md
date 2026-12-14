@@ -12,7 +12,7 @@ You don't need to write web code. Deploy it to Vercel in one click, set three en
 
 - **`/checkout`** shows your app's name and icon, a summary of the plan, and Paddle's [Express checkout](https://developer.paddle.com/concepts/sell/express-checkout). On a phone, the pay buttons sit at the bottom of the screen, within reach of the buyer's thumb. On a computer, the page splits into two columns.
 - **`/checkout/success`** says "You're all set" and has an "Open <App>" button that takes the buyer back to your app.
-- **`/`** is a plain page with your app's name. Nothing links to it; it's there so the bare domain doesn't show a 404.
+- **`/`** shows your app's name. It's also your default payment link: when Paddle sends a buyer here with `?_ptxn=txn_…`, from a payment link or an email asking them to update their card, it opens Paddle's checkout for that transaction.
 
 The checkout never unlocks anything itself. Your app gets access from Paddle's webhooks or from RevenueCat ([step 6](#6-unlock-access)).
 
@@ -57,7 +57,7 @@ Paddle only opens checkouts on domains you've told it about, and Apple Pay only 
 1. **Choose the domain.** A subdomain of your site, such as `checkout.yourapp.com`, looks most trustworthy to buyers. [Add it in Vercel](https://vercel.com/docs/domains/working-with-domains/add-a-domain). The default `*.vercel.app` address also works.
 2. **Approve it in Paddle.** In **Paddle > My account > Settings > Website approval**, add the domain. Sandbox domains are approved straight away; live ones are reviewed by Paddle, which can take a few days.
 3. **Verify it for Apple Pay.** On the same page, click **Confirm verification** next to the domain. This repo already serves the file Apple checks, at `/.well-known/apple-developer-merchantid-domain-association`. It's [Paddle's file](https://developer.paddle.com/.well-known/apple-developer-merchantid-domain-association), copied as is; if Paddle ever changes it, replace the copy in `public/.well-known/`.
-4. **Set a default payment link.** Paddle needs one before it can create transactions. In **Paddle > Checkout > Checkout configuration**, set **Default payment link** to your checkout domain, such as `https://checkout.yourapp.com`.
+4. **Set a default payment link.** Paddle needs one before it can create transactions, and uses it for payment links and for the emails that ask subscribers to update their card. In **Paddle > Checkout > Checkout configuration**, set **Default payment link** to your checkout domain, such as `https://checkout.yourapp.com`. The page there opens those links in Paddle's checkout.
 
 Buyers and Apple must reach the domain without a login. If you use [Vercel's Deployment Protection](https://vercel.com/docs/deployment-protection), make sure it doesn't cover the domain your app opens.
 

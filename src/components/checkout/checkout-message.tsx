@@ -1,4 +1,5 @@
-export type CheckoutMessageReason = "missing_price" | "transaction_id_unsupported" | "checkout_error";
+export type CheckoutMessageReason =
+  "missing_price" | "transaction_id_unsupported" | "checkout_error" | "payment_link_error";
 
 const COPY: Record<CheckoutMessageReason, { title: string; body: string }> = {
   missing_price: {
@@ -12,6 +13,10 @@ const COPY: Record<CheckoutMessageReason, { title: string; body: string }> = {
   checkout_error: {
     title: "Something went wrong loading checkout.",
     body: "Go back to the app and try again.",
+  },
+  payment_link_error: {
+    title: "Something went wrong loading checkout.",
+    body: "Open the link you were sent again. If this keeps happening, contact the app's support team.",
   },
 };
 
