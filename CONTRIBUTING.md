@@ -36,7 +36,7 @@ For anything a buyer sees, also try it in a browser at phone width and at deskto
 
 ## Things to know before changing it
 
-- **The checkout is Express only.** Paddle's Express checkout ignores some Paddle.js settings and rejects others: `allowedPaymentMethods`, `customerAuthToken`, `savedPaymentMethodId` and `upsell` can't be used with it. See [Express checkout](https://developer.paddle.com/concepts/sell/express-checkout).
+- **`/checkout` is Express only.** Payment links on `/` (`?_ptxn=`) are the exception: Paddle.js opens its standard checkout for them by itself. Paddle's Express checkout ignores some Paddle.js settings and rejects others: `allowedPaymentMethods`, `customerAuthToken`, `savedPaymentMethodId` and `upsell` can't be used with it. See [Express checkout](https://developer.paddle.com/concepts/sell/express-checkout).
 - **Anything that reads URL parameters sits inside `<Suspense>`.** The app uses Next.js Cache Components, which needs this so the rest of the page can be prerendered.
 - **There are exactly three environment variables**, all public and all needed at build time. Adding one means updating `src/lib/env.ts` and its tests, `.env.example`, the README, the Vercel deploy button's `env` list and the CI workflow.
 - **Nothing here needs a secret.** The checkout only uses a client-side token. Keep API keys out of the code, `.env.example` and `NEXT_PUBLIC_` variables.

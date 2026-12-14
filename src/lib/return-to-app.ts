@@ -1,3 +1,5 @@
+import { isTransactionId } from "./transaction-id";
+
 const SUCCESS_PATH = "/checkout/success";
 
 export type SuccessParams = {
@@ -5,8 +7,6 @@ export type SuccessParams = {
   productName?: string;
   theme?: "light" | "dark";
 };
-
-const TRANSACTION_ID = /^txn_[a-z0-9]+$/;
 
 export function buildReturnUrl(redirectUrl: string, transactionId: string | undefined): string {
   if (!transactionId) return redirectUrl;
@@ -38,7 +38,7 @@ export function parseSuccessParams(search: URLSearchParams): SuccessParams {
   const productName = search.get("product")?.trim();
   const theme = search.get("theme");
   return {
-    transactionId: transactionId && TRANSACTION_ID.test(transactionId) ? transactionId : undefined,
+    transactionId: isTransactionId(transactionId) ? transactionId : undefined,
     productName: productName || undefined,
     theme: theme === "light" || theme === "dark" ? theme : undefined,
   };
