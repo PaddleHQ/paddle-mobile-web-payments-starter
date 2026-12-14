@@ -1,4 +1,5 @@
 import userConfig from "../../checkout.config";
+import { HEX_COLOR } from "./brand-color";
 import type { CheckoutConfig } from "./config-schema";
 
 export type ResolvedCheckoutConfig = {
@@ -13,7 +14,7 @@ export function resolveCheckoutConfig(config: CheckoutConfig): ResolvedCheckoutC
   return {
     appName: blankToUndefined(config.appName),
     appIcon: resolveAppIcon(config.appIcon),
-    brandColor: blankToUndefined(config.brandColor),
+    brandColor: resolveBrandColor(config.brandColor),
     showNonExpressPaymentMethods: config.showNonExpressPaymentMethods ?? true,
     defaultTheme: config.defaultTheme ?? "light",
   };
@@ -27,6 +28,14 @@ function resolveAppIcon(value: string | undefined): string | undefined {
   }
   // Files in public/ are served from the site root, so "public/app-icon.png" lives at "/app-icon.png".
   return `/${appIcon.replace(/^\/?(public\/)?/, "")}`;
+}
+
+function resolveBrandColor(value: string | undefined): string | undefined {
+  const brandColor = blankToUndefined(value);
+  if (brandColor && !HEX_COLOR.test(brandColor)) {
+    throw new Error(`brandColor in checkout.config.ts must be a hex colour, like "#5b21b6". Got "${brandColor}".`);
+  }
+  return brandColor;
 }
 
 function blankToUndefined(value: string | undefined): string | undefined {

@@ -8,7 +8,7 @@ export default defineCheckoutConfig({
   // Your app icon: put the file in the public/ folder and give its name. Without it, the checkout shows your Paddle product image.
   // appIcon: "/app-icon.png",
 
-  // Any CSS colour for the panel behind the plan summary on desktop. Without it, the panel is soft grey.
+  // A hex colour for the panel behind the plan summary on desktop. Without it, the panel is soft grey.
   // brandColor: "#5b21b6",
 
   // Show "Pay another way" under Apple Pay and Google Pay, so buyers can pay by card and other methods.
