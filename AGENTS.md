@@ -1,3 +1,11 @@
+# Agent notes
+
+Read README.md for what this repo is and how it fits together.
+
+- `pnpm build` and `pnpm dev` refuse to start without the three env vars. When there's no `.env.local`, pass the CI placeholders inline: `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN=test_ci_placeholder NEXT_PUBLIC_PADDLE_ENV=sandbox NEXT_PUBLIC_APP_REDIRECT_URL=myapp://purchase-complete`. Never write a real token to a file in the repo.
+- `pnpm dev` runs until stopped: start it in the background, and stop it when you're done.
+- Safe to run unprompted: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm format`.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
@@ -15,3 +23,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+@CONTRIBUTING.md

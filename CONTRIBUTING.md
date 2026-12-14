@@ -1,33 +1,49 @@
 # Contributing
 
-Contributions of any kind are welcome! If you've found a bug or have a feature request, please [open an issue](/issues).
+Contributions are welcome. If you've found a bug or have an idea, [open an issue](https://github.com/PaddleHQ/paddle-mobile-web-payments-starter/issues) first so we can talk it through. For help with Paddle itself, contact [sellers@paddle.com](mailto:sellers@paddle.com).
 
-For help with the Paddle API or building your integration, contact our support team at [sellers@paddle.com](mailto:sellers@paddle.com).
+## Set up
 
-## How to contribute
+You need Node.js 24 and pnpm.
 
-To make changes yourself, follow these steps:
+```bash
+pnpm install
+cp .env.example .env.local
+pnpm dev
+```
 
-1. [Fork](https://help.github.com/articles/fork-a-repo/) this repository and [clone](https://help.github.com/articles/cloning-a-repository/) it locally.
+Fill in `.env.local` with a sandbox client-side token, then open `http://localhost:3000/checkout?price_id=<a sandbox price ID>`. `pnpm dev` and `pnpm build` both stop with a message if an environment variable is missing or wrong. Pay with a sandbox [test card](https://developer.paddle.com/sdks/sandbox); Apple Pay doesn't appear on `localhost`.
 
-2. Install dependencies:
+## Check your change
 
-   ```bash
-   pnpm install
-   ```
+CI runs these on every pull request, and they should pass locally first:
 
-3. Make your changes
+```bash
+pnpm format:check   # pnpm format to fix
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+```
 
-4. Run the project:
+For anything a buyer sees, also try it in a browser at phone width and at desktop width, in light and dark themes. Pull requests that change the UI should include screenshots.
 
-   ```bash
-   pnpm dev
-   ```
+## How the code is organised
 
-5. Test changes in the browser:
+- `src/lib/` holds the logic, as plain functions with Vitest tests beside them (`*.test.ts`): reading URL parameters, building the Paddle.js options, summarising the plan, building the return URL, and validating the environment. Logic that can break without anyone noticing belongs here, with a test.
+- `src/components/checkout/` holds the React components. They render what `src/lib/` gives them and keep their own text.
+- `src/app/` holds the routes: `/`, `/checkout` and `/checkout/success`.
 
-   Open [http://localhost:3000](http://localhost:3000) in your browser to see your changes.
+## Things to know before changing it
 
-6. Submit a [pull request](https://help.github.com/articles/creating-a-pull-request-from-a-fork/)
+- **The checkout is Express only.** Paddle's Express checkout ignores some Paddle.js settings and rejects others: `allowedPaymentMethods`, `customerAuthToken`, `savedPaymentMethodId` and `upsell` can't be used with it. See [Express checkout](https://developer.paddle.com/concepts/sell/express-checkout).
+- **Anything that reads URL parameters sits inside `<Suspense>`.** The app uses Next.js Cache Components, which needs this so the rest of the page can be prerendered.
+- **There are exactly three environment variables**, all public and all needed at build time. Adding one means updating `src/lib/env.ts` and its tests, `.env.example`, the README, the Vercel deploy button's `env` list and the CI workflow.
+- **Nothing here needs a secret.** The checkout only uses a client-side token. Keep API keys out of the code, `.env.example` and `NEXT_PUBLIC_` variables.
+- **`public/.well-known/apple-developer-merchantid-domain-association` is Paddle's file, byte for byte.** Apple checks it during domain verification. Prettier skips it; don't edit it by hand.
+- **The return URL keeps the seller's query string exactly as written** and adds `transactionId`. Existing apps read that parameter name, so don't rename it.
+- **This repository is public.** Keep anything private to your company out of code, commits and pull requests.
 
-We'll review your PR and get back to you. If approved, we'll merge your changes. Thanks for making Paddle better for everyone 💛
+## Submit a pull request
+
+Fork the repo, make your change on a branch, and open a pull request against `main`. Describe what changed and why, and how you checked it. We'll review it and get back to you. Thanks for making Paddle better for everyone.
